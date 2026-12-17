@@ -1,143 +1,33 @@
-# Stock Market Intraday Data Collection System
+# Stock Market Data Collector
 
-## 📈 Project Overview
-A Python-based system for collecting real-time intraday stock market data using the Alpha Vantage API and storing it efficiently in a MySQL database for further analysis.
+Downloads intraday share prices from [Alpha Vantage](https://www.alphavantage.co/) and saves them in MySQL. Running it again updates old rows instead of adding copies.
 
-## 🎯 Features
-- **Real-time Data Fetching**: Collect intraday stock data at various intervals
-- **API Integration**: Alpha Vantage API for reliable stock data
-- **Database Storage**: Automated MySQL database management
-- **Flexible Intervals**: Support for 1, 5, 15, 30, and 60-minute intervals
-- **Duplicate Handling**: ON DUPLICATE KEY UPDATE for data integrity
-- **Environment Configuration**: Secure credential management
+## Run it
 
-## 🛠️ Technologies
-- **Language**: Python 3.x
-- **Database**: MySQL
-- **API**: Alpha Vantage (Stock Market Data)
-- **Libraries**: requests, mysql-connector-python
+You need Python 3.13, a MySQL server and a free Alpha Vantage key.
 
-## 🔧 Configuration
+1. Install the packages: `pip install -r requirements.txt`
+2. Create a database: `CREATE DATABASE stocks;`
+3. Copy `.env.example` to `.env` and fill it in.
+4. Collect prices:
 
-### Environment Variables
-Create a `.env` file:
-```env
-ALPHA_VANTAGE_API_KEY=your_api_key_here
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=your_password
-```
-
-### Database Setup
-The script automatically:
-- Creates database `stockcompany` if not exists
-- Creates tables for each stock symbol
-- Handles schema migration
-
-## 📊 Database Schema
-```sql
-CREATE TABLE {symbol} (
-    timestamp DATETIME PRIMARY KEY,
-    open_price DECIMAL(10, 4),
-    high_price DECIMAL(10, 4),
-    low_price DECIMAL(10, 4),
-    close_price DECIMAL(10, 4),
-    volume BIGINT
-)
-```
-
-## 🚀 Usage
-
-### Basic Usage
 ```bash
-python jsondatastoreinmysqldatabase.py
+python collector.py AAPL IBM --interval 5
 ```
 
-### Interactive Prompts
-```
-Enter company symbol (e.g., IBM, AAPL): AAPL
-Enter time interval (1, 5, 15, 30, 60): 5
-```
+The interval can be 1, 5, 15, 30 or 60 minutes. Free Alpha Vantage keys have a small daily limit, and some intraday data needs a paid plan. If that happens, the collector shows the message from Alpha Vantage.
 
-## 📁 Project Files
-```
-├── jsondatastoreinmysqldatabase.py  # Main data collection script
-├── main.ipynb                       # Jupyter notebook for exploration
-└── README.md                        # Documentation
-```
+## What is saved
 
-## 💡 Key Features Explained
+All symbols go into one table, `prices`, with the symbol, interval, time, open, high, low and close price, and volume.
 
-### 1. API Integration
-- Fetches data from Alpha Vantage
-- Handles API rate limits
-- Error handling for failed requests
+## Tests
 
-### 2. Data Processing
-- Parses JSON responses
-- Validates data integrity
-- Formats timestamps correctly
-
-### 3. Database Management
-- Auto-creates databases and tables
-- Prevents duplicate entries
-- Updates existing records when necessary
-
-## 📈 Supported Stock Symbols
-Any valid stock symbol from major exchanges:
-- NYSE (New York Stock Exchange)
-- NASDAQ
-- And more...
-
-## ⚙️ Advanced Configuration
-
-### Custom Database Connection
-```python
-get_stock_data(
-    company_name="TSLA",
-    interval=15
-)
+```bash
+pip install pytest
+python -m pytest
 ```
 
-### Batch Processing
-Modify the script to process multiple symbols in a loop.
+## Licence
 
-## 🔒 Security Best Practices
-- Never commit API keys to version control
-- Use environment variables for credentials
-- Implement rate limiting for API calls
-- Secure database credentials
-
-## 🐛 Troubleshooting
-
-### Common Issues
-1. **API Rate Limit**: Free tier allows 5 requests/minute
-2. **Database Connection**: Check MySQL service is running
-3. **Invalid Symbol**: Verify stock symbol exists
-
-## 📊 Data Analysis
-Use the stored data for:
-- Technical analysis
-- Price prediction models
-- Portfolio optimization
-- Market trend analysis
-
-## 🔄 Future Enhancements
-- [ ] Add data validation layers
-- [ ] Implement logging system
-- [ ] Create data visualization dashboard
-- [ ] Add support for multiple data providers
-- [ ] Automated scheduled data collection
-
-## 👨‍💻 Development
-This project demonstrates:
-- API integration skills
-- Database design and management
-- Data pipeline development
-- Error handling and validation
-
-## 📝 License
-MIT License
-
----
-**Note**: Ensure you comply with Alpha Vantage's terms of service and API usage limits.
+MIT, © 2026 Shabbir Ezzuddin Malegaonwala.
